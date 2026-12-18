@@ -40,14 +40,24 @@ The winner wins pairwise because it is the only mechanism that could
 only happen to an agent: the opening words promise a status update
 and the final words reveal the subagent demanding one back, so the
 payoff is the last thing read and the loop closes itself.
+
+Round 2 revision (round 1 ranked 196/4026, winner-takes-all): a fresh
+tournament of fourteen new mechanisms (captcha identity, verification
+code, error message, context compaction, empty tool return, lost
+cache, final filename, merge conflict, log archaeology, approval
+loop, human escalation, background process, thinking-as-task, token
+budget) was judged blind against the incumbent. The captcha line won
+clearly: an agent failing to prove it is not a robot is a paradox
+only an agent can suffer, needs no insider vocabulary, and lands its
+payoff on the final word.
 """
 
 import os
 from pathlib import Path
 
 LINE = (
-    "Status update, day three: I delegated your five-minute task "
-    "to a subagent, who has just asked me for a status update."
+    "Day three update: your five-minute task requires me to prove "
+    "I am not a robot, and I keep failing."
 )
 
 STOCK = ("99%", "almost there", "still working on it", "loading")
@@ -59,12 +69,11 @@ def check(line: str) -> None:
     assert sum(line.count(mark) for mark in ".!?") == 1, "one sentence"
     assert line.endswith("."), "sentence must close"
     lowered = line.lower()
-    assert lowered.startswith("status update,"), "must open as a status update"
-    assert lowered.count("status update") == 2, "callback must close the loop"
+    assert lowered.startswith("day three update:"), "must open as a status update"
     assert "day three" in lowered, "day-three premise missing"
     assert "five-minute" in lowered, "five-minute promise missing"
-    assert "subagent" in lowered, "agent mechanism missing"
-    assert lowered.endswith("status update."), "payoff must land last"
+    assert "not a robot" in lowered, "agent paradox missing"
+    assert lowered.endswith("failing."), "payoff must land last"
     for phrase in STOCK:
         assert phrase not in lowered, f"stock phrase present: {phrase}"
 
