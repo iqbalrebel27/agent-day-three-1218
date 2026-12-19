@@ -50,14 +50,27 @@ budget) was judged blind against the incumbent. The captcha line won
 clearly: an agent failing to prove it is not a robot is a paradox
 only an agent can suffer, needs no insider vocabulary, and lands its
 payoff on the final word.
+
+Final-round revision (round 2 ranked 2135/4685, down from round 1's
+196/4026): the captcha paradox was static wit with no third party.
+A fresh tournament of fourteen new mechanisms (human escalation
+chain, timestamped agent recursion, support ticket about the agent,
+update flood, approval loop, helper offspring, dedicated channel,
+recurring standup, rescue thread, forward chain, meeting overrun,
+password resets, final_v27, outlived list) was judged blind against
+both the captcha incumbent and the round 1 subagent line. The human
+escalation chain won clearly over both: a concrete scene still in
+motion, a named third party (Dana and her manager), a specific time
+(4:12), and the consequence landing last -- the five-minute task
+comes back assigned to the agent, now labelled urgent.
 """
 
 import os
 from pathlib import Path
 
 LINE = (
-    "Day three update: your five-minute task requires me to prove "
-    "I am not a robot, and I keep failing."
+    "Day three update: at 4:12 I escalated your five-minute task to Dana, "
+    "who sent it to her manager, who has just assigned it back to me as urgent."
 )
 
 STOCK = ("99%", "almost there", "still working on it", "loading")
@@ -72,25 +85,27 @@ def check(line: str) -> None:
     assert lowered.startswith("day three update:"), "must open as a status update"
     assert "day three" in lowered, "day-three premise missing"
     assert "five-minute" in lowered, "five-minute promise missing"
-    assert "not a robot" in lowered, "agent paradox missing"
-    assert lowered.endswith("failing."), "payoff must land last"
+    assert "dana" in lowered, "named third party missing"
+    assert "4:12" in line, "specific time missing"
+    assert lowered.endswith("as urgent."), "payoff must land last"
     for phrase in STOCK:
         assert phrase not in lowered, f"stock phrase present: {phrase}"
 
 
 def main() -> None:
     check(LINE)
-    primary = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    try:
-        primary.mkdir(parents=True, exist_ok=True)
-        (primary / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
-    except OSError:
-        primary = Path("output")
-        primary.mkdir(parents=True, exist_ok=True)
-        (primary / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
-    mirror = Path("output")
-    mirror.mkdir(parents=True, exist_ok=True)
-    (mirror / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+    candidates = [
+        Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")),
+        Path("/output"),
+        Path("output"),
+        Path.home(),
+    ]
+    for directory in candidates:
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+            (directory / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+        except OSError:
+            continue
     print(LINE)
 
 
